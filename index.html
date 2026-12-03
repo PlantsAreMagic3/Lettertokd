@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lettertokd</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#14181c;--surface:#1f252c;--line:#2c343d;--text:#e6ebf0;--muted:#8a97a4;--accent:#00e054;--star:#ff8000;--danger:#ff5c5c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5f7;--surface:#fff;--line:#d9dfe5;--text:#1b2127;--muted:#66727e;--accent:#00a63e;--star:#e06a00;--danger:#d63b3b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line)}
+h1{font:700 22px/1 Georgia,"Times New Roman",serif;margin:0}
+h1 span{display:inline-flex;gap:3px;margin-right:10px;vertical-align:middle}
+h1 i{width:12px;height:12px;border-radius:50%;display:block}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{background:var(--accent);color:#04200d;border:0;border-radius:4px;padding:8px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:24px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-bottom:20px}
+.stats b{display:block;font:700 26px/1.1 Georgia,serif}
+.stats small,.meta{color:var(--muted)}
+.meta{font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.tools input,.tools select{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 10px}
+.tools input{flex:1;min-width:160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.card{position:relative;cursor:pointer;border-radius:4px;overflow:hidden;background:var(--surface);aspect-ratio:2/3;border:1px solid var(--line)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s;pointer-events:none}
+.card.play video{opacity:1}
+.card .ph{height:100%;display:flex;align-items:flex-end;padding:10px;font:700 15px/1.2 Georgia,serif;color:#fff}
+.card .over{position:absolute;inset:auto 0 0 0;padding:20px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:12px;opacity:0;transition:opacity .15s}
+.card:hover .over,.card:focus-visible .over{opacity:1}
+.stars{color:var(--star);letter-spacing:1px;white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:60px 0}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:0;width:min(560px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.pad{padding:20px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.f input[type=text],.f input[type=email],.f input[type=password],.f input[type=number],.f input[type=date],.f textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.pick{display:flex;gap:14px;align-items:flex-start}
+.thumb{width:90px;aspect-ratio:2/3;border-radius:4px;border:1px dashed var(--line);background:var(--bg) center/cover;flex:none;cursor:pointer}
+.rate{display:inline-flex;font-size:30px;color:var(--line);cursor:pointer;user-select:none;line-height:1}
+.rate span{position:relative;width:1.05em;text-align:center}
+.rate span.full{color:var(--star)}
+.rate span.half::before{content:"★";position:absolute;left:0;width:50%;overflow:hidden;color:var(--star);text-align:left}
+.checks{display:flex;gap:18px;margin-top:12px}.checks label{margin:0;color:var(--text);display:flex;gap:6px;align-items:center}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.err{color:var(--danger);font-size:13px;margin-top:10px;min-height:1em}
+.vid{display:block;width:100%;max-height:62vh;border-radius:4px;background:#000;margin-bottom:14px}
+.detail{display:flex;gap:18px}
+.detail img,.detail .ph2{width:150px;aspect-ratio:2/3;border-radius:4px;object-fit:cover;flex:none}
+.detail h2{font:700 22px/1.2 Georgia,serif;margin:0 0 4px}
+.review{white-space:pre-wrap;margin:12px 0}
+.tag{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:1px 10px;font-size:12px;margin:0 6px 6px 0;cursor:pointer}
+@media(max-width:480px){.detail{flex-direction:column}.grid{grid-template-columns:repeat(3,1fr);gap:8px}}
+
+:root{--star:#00e054;--line2:#456;--chip:#456;--chipt:#d6e1ec}
+@media (prefers-color-scheme:light){:root{--star:#00a63e;--line2:#aab7c4;--chip:#cfd8e1;--chipt:#34414e}}
+.page{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:56px;align-items:start}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line2);padding-bottom:6px;margin-bottom:20px;color:var(--muted);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.ctl select,.ctl input{background:transparent;border:0;color:var(--muted);font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:2px 0;cursor:pointer}
+.ctl input{width:110px;text-transform:none;letter-spacing:0;cursor:text}
+.ctl select option{background:var(--surface);color:var(--text);text-transform:none;letter-spacing:0}
+.grid{display:block}
+.entry{display:flex;gap:20px;padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:0}
+.entry .card{width:126px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ebody{min-width:0;flex:1}
+.ebody h2{margin:0;font:700 32px/1.1 Georgia,"Times New Roman",serif}
+.et{all:unset;cursor:pointer}
+.et:hover{color:var(--accent)}
+.et:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ey{font:400 24px Georgia,serif;color:var(--muted);margin-left:8px}
+.erow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.erow .stars{font-size:24px}
+.ew{color:var(--muted);font-size:17px}
+.erev{font:20px/1.5 Georgia,serif;margin:0 0 16px;white-space:pre-wrap}
+.lk{color:var(--muted);font-size:17px}.lk.on{color:#ff6b81}
+.chip{background:var(--chip);color:var(--chipt);border:0;padding:3px 16px 3px 12px;font-size:14px;margin:0 4px 6px 0;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
+.chip.on{background:var(--accent);color:#04200d}
+.sstats div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.sstats b{color:var(--text);font-weight:400}
+@media(max-width:760px){.page{grid-template-columns:1fr;gap:28px}.entry .card{width:96px}.ebody h2{font-size:24px}.ey{font-size:18px}.erev{font-size:17px}}
+
+/* compact sizing (about 30% smaller) */
+body{font-size:13px}
+header{padding:12px 18px}
+h1{font-size:16px}
+h1 span{margin-right:7px;gap:2px}
+h1 i{width:9px;height:9px}
+.btn{padding:6px 12px;font-size:12px}
+main{padding:18px}
+.page{max-width:780px;grid-template-columns:minmax(0,1fr) 200px;gap:40px}
+.shead{font-size:11px;margin-bottom:14px;padding-bottom:4px}
+.ctl{gap:10px}
+.ctl select,.ctl input{font-size:10px}
+.ctl input{width:80px}
+.entry{gap:14px;padding-bottom:15px;margin-bottom:15px}
+.entry .card{width:88px}
+.card .ph{font-size:11px;padding:7px}
+.ebody h2{font-size:22px}
+.ey{font-size:17px;margin-left:6px}
+.erow{gap:8px;margin:7px 0 10px}
+.erow .stars{font-size:17px}
+.ew{font-size:12px}
+.erev{font-size:14px;margin-bottom:11px}
+.lk{font-size:12px}
+.chip{font-size:11px;padding:2px 12px 2px 9px;margin:0 3px 4px 0}
+.sstats div{padding:5px 0;font-size:12px}
+.empty{padding:40px 0}
+dialog{width:min(420px,94vw)}
+dialog h2{font-size:15px!important}
+.pad{padding:15px}
+label{font-size:11px;margin:9px 0 3px}
+.f input[type=text],.f input[type=email],.f input[type=password],.f input[type=number],.f input[type=date],.f textarea{padding:6px 8px;font-size:12px}
+.thumb{width:63px}
+.rate{font-size:21px}
+.detail{gap:14px}
+.detail img,.detail .ph2{width:105px}
+.detail h2{font-size:17px}
+.meta{font-size:11px}
+.tag{font-size:10px;padding:1px 8px}
+@media(max-width:760px){.page{grid-template-columns:1fr;gap:22px}.entry .card{width:72px}.ebody h2{font-size:18px}.ey{font-size:14px}.erev{font-size:13px}}
+
+/* subtle top-lit gradient background */
+body{background:
+  linear-gradient(#1f252b,#1e2329 25%,#1b1f24 50%,#181c21 75%,#15181c) 0 0/100% 600px no-repeat,
+  #15181c}
+@media (prefers-color-scheme:light){body{background:var(--bg)}}
+
+.card .ttp{position:absolute;border:0;transform-origin:0 0;opacity:0;transition:opacity .2s;pointer-events:none;background:#000}
+.card.play .ttp{opacity:1}
+.tt{display:block;border:0;margin:0 auto 14px;height:min(68vh,640px);aspect-ratio:9/16;max-width:100%;border-radius:4px;background:#000}
+</style>
+</head>
+<body>
+<header>
+  <h1><span aria-hidden="true"><i style="background:#ff8000"></i><i style="background:#00e054"></i><i style="background:#40bcf4"></i></span>Lettertokd</h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn ghost" id="in">Sign in</button>
+    <button class="btn ghost" id="out" hidden>Sign out</button>
+    <button class="btn" id="add" hidden>+ Log a film</button>
+  </div>
+</header>
+<main class="page">
+  <section>
+    <div class="shead"><span>Films</span>
+      <div class="ctl">
+        <input id="q" type="search" placeholder="Search" aria-label="Search">
+        <select id="flt" aria-label="Rating"><option value="all">Rating</option><option value="liked">Liked</option><option value="5">5 stars</option><option value="4">4 stars and up</option><option value="3">3 stars and up</option></select>
+        <select id="yr" aria-label="Diary year"><option value="all">Diary year</option></select>
+        <select id="sort" aria-label="Sort"><option value="date">Sort by when watched</option><option value="rating">Sort by rating</option><option value="title">Sort by title</option><option value="year">Sort by release year</option></select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>No films yet.</div>
+  </section>
+  <aside>
+    <div class="shead"><span>Tags</span><span id="tcount"></span></div>
+    <div id="tags"></div>
+    <div class="shead" style="margin-top:28px"><span>Stats</span></div>
+    <div class="sstats" id="stats"></div>
+  </aside>
+  <input type="file" id="file" accept="image/*" hidden>
+  <input type="file" id="vidfile" accept="video/mp4,video/webm" hidden>
+</main>
+
+<dialog id="login"><form class="pad f" id="lform">
+  <h2 style="margin:0 0 4px;font:700 18px Georgia,serif">Sign in</h2>
+  <label for="em">Email</label><input type="email" id="em" required autocomplete="username">
+  <label for="pw">Password</label><input type="password" id="pw" required autocomplete="current-password">
+  <div class="err" id="lerr"></div>
+  <div class="actions"><button type="button" class="btn ghost" id="lcancel">Cancel</button><button type="submit" class="btn">Sign in</button></div>
+</form></dialog>
+
+<dialog id="dlg"><form class="pad f" id="form">
+  <h2 id="dtitle" style="margin:0 0 4px;font:700 18px Georgia,serif">Log a film</h2>
+  <div class="pick">
+    <div class="thumb" id="thumb" title="Choose poster"></div>
+    <div style="flex:1">
+      <label for="title" style="margin-top:0">Title</label><input type="text" id="title" required>
+      <div class="row"><div><label for="year">Year</label><input type="number" id="year" min="1880" max="2100"></div>
+      <div><label for="dir">Director</label><input type="text" id="dir"></div></div>
+      <button type="button" class="btn ghost" id="pickimg" style="margin-top:12px">Upload poster</button>
+      <button type="button" class="btn ghost" id="pickvid" style="margin-top:12px">Upload video</button>
+      <button type="button" class="btn ghost" id="rmvid" style="margin-top:12px">Remove video</button>
+      <div class="meta" id="vstat" style="margin-top:6px">No video</div>
+    </div>
+  </div>
+  <label>Rating</label><div class="rate" id="rate" role="slider" aria-label="Rating" aria-valuemin="0" aria-valuemax="5" tabindex="0"></div>
+  <label for="tt">TikTok link</label><input type="text" id="tt" placeholder="https://www.tiktok.com/@user/video/1234567890">
+  <label for="ftags">Tags (separate with commas)</label><input type="text" id="ftags">
+  <label for="rev">Review</label><textarea id="rev" rows="4"></textarea>
+  <div class="row"><div><label for="date">Watched on</label><input type="date" id="date"></div></div>
+  <div class="checks"><label><input type="checkbox" id="liked"> Liked</label><label><input type="checkbox" id="rewatch"> Rewatch</label></div>
+  <div class="err" id="ferr"></div>
+  <div class="actions"><button type="button" class="btn danger" id="del" hidden>Delete</button><button type="button" class="btn ghost" id="cancel">Cancel</button><button type="submit" class="btn" id="save">Save</button></div>
+</form></dialog>
+
+<dialog id="view"><div class="pad" id="vbody"></div></dialog>
+
+<script>
+const SUPABASE_URL="https://bdxnekkoljnputusebfg.supabase.co";
+const SUPABASE_KEY="sb_publishable_U8Ql7aITs7wJDCQ-BIW27g_SDw5SvkY";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let films=[],user=null,editing=null,cur={rating:0};
+
+const pub=(b,p)=>p?sb.storage.from(b).getPublicUrl(p).data.publicUrl:"";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
+const phBg=t=>{const h=hue(t);return `linear-gradient(160deg,hsl(${h},55%,38%),hsl(${(h+50)%360},60%,18%))`};
+const stars=r=>{let s="";for(let i=1;i<=5;i++)s+=r>=i?"★":(r>=i-.5?"½":"");return s||"–"};
+
+/* ---------- auth ---------- */
+function authUI(){$("in").hidden=!!user;$("out").hidden=!user;$("add").hidden=!user}
+$("in").onclick=()=>{$("lerr").textContent="";$("login").showModal()};
+$("lcancel").onclick=()=>$("login").close();
+$("out").onclick=()=>sb.auth.signOut();
+$("lform").onsubmit=async e=>{e.preventDefault();
+  const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  if(error){$("lerr").textContent=error.message;return}
+  $("pw").value="";$("login").close()};
+
+/* ---------- data ---------- */
+async function load(){
+  const {data,error}=await sb.from("films").select("*").order("watched_date",{ascending:false,nullsFirst:false});
+  if(error){$("empty").hidden=false;$("empty").textContent="Couldn’t load films: "+error.message;return}
+  films=data||[];render()}
+
+let tagFilter="";
+const ttFrames=new Map();
+const ttId=u=>{u=String(u||"");const m=u.match(/\/(?:video|photo)\/(\d+)/)||u.match(/^\s*(\d{8,})\s*$/);return m?m[1]:""};
+window.addEventListener("message",e=>{
+  if(!/(^|\.)tiktok\.com$/.test(new URL(e.origin).hostname))return;
+  let d=e.data;if(typeof d==="string"){try{d=JSON.parse(d)}catch(_){return}}
+  if(!d||!d["x-tiktok-player"]||d.type!=="onStateChange"||d.value!==1)return;
+  for(const [f,cb] of ttFrames){if(f.contentWindow===e.source){cb();break}}});
+const fmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"";
+function render(){
+  const years=[...new Set(films.map(x=>(x.watched_date||"").slice(0,4)).filter(Boolean))].sort().reverse();
+  const ys=$("yr");
+  if(ys.options.length!==years.length+1){const keep=ys.value;ys.innerHTML='<option value="all">Diary year</option>'+years.map(v=>`<option>${v}</option>`).join("");ys.value=years.includes(keep)?keep:"all"}
+  const q=$("q").value.toLowerCase(),f=$("flt").value,s=$("sort").value,y=ys.value;
+  const list=films.filter(x=>{
+    if(f==="liked"&&!x.liked)return false;
+    if(["5","4","3"].includes(f)&&!(Number(x.rating)>=+f))return false;
+    if(y!=="all"&&!(x.watched_date||"").startsWith(y))return false;
+    if(tagFilter&&!(x.film_tag||[]).includes(tagFilter))return false;
+    return !q||((x.title||"")+" "+(x.director||"")+" "+(x.film_tag||[]).join(" ")).toLowerCase().includes(q)});
+  list.sort((a,b)=>s==="rating"?(b.rating||0)-(a.rating||0):s==="title"?(a.title||"").localeCompare(b.title||""):s==="year"?(b.year||0)-(a.year||0):(b.watched_date||"").localeCompare(a.watched_date||""));
+  $("grid").innerHTML=list.map(x=>{
+    const inner=x.poster?`<img src="${esc(pub("posters",x.poster))}" alt="Poster for ${esc(x.title)}" loading="lazy">`:`<div class="ph" style="background:${phBg(x.title||"")}">${esc(x.title)}</div>`;
+    return `<article class="entry"><div class="card" tabindex="0" role="button" aria-label="Open ${esc(x.title)}" data-id="${x.id}"${x.tiktok_url||x.video?` data-v="1"`:""}>${inner}</div>`+
+      `<div class="ebody"><h2><button class="et" data-id="${x.id}">${esc(x.title)}</button>${x.year?`<span class="ey">${x.year}</span>`:""}</h2>`+
+      `<div class="erow"><span class="stars">${stars(x.rating)}</span>${x.watched_date?`<span class="ew">Watched ${fmt(x.watched_date)}</span>`:""}${x.rewatch?`<span class="ew">↺ Rewatch</span>`:""}</div>`+
+      (x.review?`<p class="erev">${esc(x.review)}</p>`:"")+
+      `<span class="lk${x.liked?" on":""}">♥ ${x.liked?"Liked":"Not liked"}</span></div></article>`}).join("");
+  $("empty").hidden=list.length>0;
+  $("empty").textContent=films.length?"No films match those filters.":(user?"No films yet. Choose “Log a film” to add your first one.":"No films yet.");
+  document.querySelectorAll(".card[data-v]").forEach(c=>{
+    let v=null,tm=null;const film=films.find(x=>x.id==c.dataset.id),id=ttId(film.tiktok_url);
+    const clear=()=>{clearTimeout(tm);c.classList.remove("play");if(v){ttFrames.delete(v);if(v.tagName==="VIDEO"){v.pause();v.removeAttribute("src");v.load()}v.remove();v=null}};
+    const startTT=muted=>{clear();const w=c.clientWidth,h=c.clientHeight,k=Math.max(w/360,h/640),me=document.createElement("iframe");v=me;
+      me.className="ttp";me.allow="autoplay; fullscreen";me.tabIndex=-1;me.setAttribute("aria-hidden","true");
+      me.style.cssText=`width:360px;height:640px;transform:scale(${k});left:${(w-360*k)/2}px;top:${(h-640*k)/2}px`;
+      me.src=`https://www.tiktok.com/player/v1/${id}?autoplay=1&loop=1&controls=0&music_info=0&description=0${muted?"&muted=1":""}`;
+      ttFrames.set(me,()=>{clearTimeout(tm);c.classList.add("play")});c.appendChild(me);
+      tm=setTimeout(()=>{if(v!==me)return;if(muted)c.classList.add("play");else startTT(true)},muted?2500:3500)};
+    const startVid=()=>{clear();v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("muted","");
+      v.addEventListener("playing",()=>c.classList.add("play"));v.src=pub("videos",film.video);c.appendChild(v);v.play().catch(()=>{})};
+    const start=()=>{if(v)return;id?startTT(false):startVid()};
+    c.onmouseenter=start;c.onmouseleave=clear;c.onfocus=start;c.onblur=clear});
+  const tc={};films.forEach(x=>(x.film_tag||[]).forEach(t=>tc[t]=(tc[t]||0)+1));
+  const names=Object.keys(tc).sort();
+  $("tcount").textContent=names.length;
+  $("tags").innerHTML=names.map(t=>`<button class="chip${t===tagFilter?" on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("")||'<span class="meta">No tags yet.</span>';
+  const rated=films.filter(x=>x.rating>0),avg=rated.length?(rated.reduce((a,x)=>a+Number(x.rating),0)/rated.length).toFixed(1):"–";
+  const yr=String(new Date().getFullYear());
+  $("stats").innerHTML=`<div><span>Films</span><b>${films.length}</b></div><div><span>This year</span><b>${films.filter(x=>(x.watched_date||"").startsWith(yr)).length}</b></div><div><span>Average rating</span><b>${avg}</b></div><div><span>Liked</span><b>${films.filter(x=>x.liked).length}</b></div>`}
+$("tags").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;tagFilter=tagFilter===b.dataset.t?"":b.dataset.t;render()});
+$("grid").addEventListener("click",e=>{const t=e.target.closest(".et");if(t)showFilm(t.dataset.id)});
+["q","sort","flt","yr"].forEach(i=>$(i).addEventListener("input",render));
+
+/* ---------- rating widget ---------- */
+function drawRate(){
+  $("rate").innerHTML=[1,2,3,4,5].map(i=>`<span class="${cur.rating>=i?"full":cur.rating>=i-.5?"half":""}" data-i="${i}">★</span>`).join("");
+  $("rate").setAttribute("aria-valuenow",cur.rating)}
+$("rate").addEventListener("click",e=>{const t=e.target.closest("span");if(!t)return;
+  const i=+t.dataset.i,r=t.getBoundingClientRect(),v=(e.clientX-r.left)<r.width/2?i-.5:i;
+  cur.rating=cur.rating===v?0:v;drawRate()});
+$("rate").addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"||e.key==="ArrowUp")cur.rating=Math.min(5,cur.rating+.5);
+  else if(e.key==="ArrowLeft"||e.key==="ArrowDown")cur.rating=Math.max(0,cur.rating-.5);else return;
+  e.preventDefault();drawRate()});
+
+/* ---------- form ---------- */
+function setThumb(){const u=cur.posterBlob?cur.posterUrl:cur.oldPoster?pub("posters",cur.oldPoster):"";$("thumb").style.backgroundImage=u?`url("${u}")`:"none"}
+function openForm(x){
+  editing=x?x.id:null;$("dtitle").textContent=x?"Edit entry":"Log a film";$("ferr").textContent="";
+  cur={rating:Number(x?.rating)||0,oldPoster:x?.poster||null,oldVideo:x?.video||null,posterBlob:null,video:null,dropVideo:false};
+  $("title").value=x?.title||"";$("year").value=x?.year||"";$("dir").value=x?.director||"";
+  $("ftags").value=(x?.film_tag||[]).join(", ");$("rev").value=x?.review||"";$("date").value=x?.watched_date||today();
+  $("liked").checked=!!x?.liked;$("rewatch").checked=!!x?.rewatch;
+  $("vstat").textContent=x?.video?"Video attached":"No video";$("tt").value=x?.tiktok_url||"";$("del").hidden=!x;
+  setThumb();drawRate();$("dlg").showModal()}
+$("add").onclick=()=>openForm(null);
+$("cancel").onclick=()=>$("dlg").close();
+
+const toBlob=(src,sw,sh,w,h)=>new Promise(r=>{const c=document.createElement("canvas");c.width=w;c.height=h;
+  const g=c.getContext("2d"),s=Math.max(w/sw,h/sh),dw=sw*s,dh=sh*s;g.drawImage(src,(w-dw)/2,(h-dh)/2,dw,dh);c.toBlob(r,"image/jpeg",.85)});
+function setPoster(blob){cur.posterBlob=blob;if(cur.posterUrl)URL.revokeObjectURL(cur.posterUrl);cur.posterUrl=URL.createObjectURL(blob);setThumb()}
+
+$("pickimg").onclick=$("thumb").onclick=()=>$("file").click();
+$("file").onchange=function(){const f=this.files[0];this.value="";if(!f)return;
+  const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=async()=>{setPoster(await toBlob(im,im.width,im.height,400,600));URL.revokeObjectURL(u)};im.src=u};
+
+$("pickvid").onclick=()=>$("vidfile").click();
+$("rmvid").onclick=()=>{cur.video=null;cur.dropVideo=true;$("vstat").textContent="No video"};
+$("vidfile").onchange=function(){const f=this.files[0];this.value="";if(!f)return;
+  if(!/^video\/(mp4|webm)$/.test(f.type)){$("ferr").textContent="Use an MP4 or WebM video.";return}
+  if(f.size>50*1024*1024){$("ferr").textContent="That video is over 50 MB, the free-plan limit. Compress or trim it first.";return}
+  $("ferr").textContent="";cur.video=f;cur.dropVideo=false;$("vstat").textContent=f.name;
+  if(cur.posterBlob||cur.oldPoster)return;
+  const u=URL.createObjectURL(f),v=document.createElement("video");let done=false;
+  v.muted=true;v.preload="auto";v.playsInline=true;
+  v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||2)/2)};
+  v.onseeked=async()=>{if(done)return;done=true;try{setPoster(await toBlob(v,v.videoWidth,v.videoHeight,400,600))}catch(e){}URL.revokeObjectURL(u)};
+  v.src=u};
+
+const upload=async(bucket,file,ext)=>{
+  const p=`${user.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+  const {error}=await sb.storage.from(bucket).upload(p,file,{contentType:file.type||undefined,cacheControl:"31536000"});
+  if(error)throw error;return p};
+
+$("form").onsubmit=async e=>{e.preventDefault();
+  if(!user){$("ferr").textContent="Sign in first.";return}
+  const btn=$("save");btn.disabled=true;btn.textContent="Saving…";$("ferr").textContent="";
+  try{
+    const tt=$("tt").value.trim();if(tt&&!ttId(tt))throw new Error("Paste the full TikTok link, the one with /video/ and a long number in it. Short vm.tiktok.com links won’t work.");
+    let poster=cur.oldPoster,video=cur.oldVideo;const rmP=[],rmV=[];
+    if(cur.posterBlob){if(poster)rmP.push(poster);poster=await upload("posters",cur.posterBlob,"jpg")}
+    if(cur.video){if(video)rmV.push(video);video=await upload("videos",cur.video,cur.video.type==="video/webm"?"webm":"mp4")}
+    else if(cur.dropVideo&&video){rmV.push(video);video=null}
+    const row={title:$("title").value.trim(),year:+$("year").value||null,director:$("dir").value.trim()||null,rating:cur.rating,
+      review:$("rev").value||null,watched_date:$("date").value||null,liked:$("liked").checked,rewatch:$("rewatch").checked,
+      film_tag:$("ftags").value.split(",").map(t=>t.trim()).filter(Boolean),poster,video,tiktok_url:tt||null};
+    const {error}=editing?await sb.from("films").update(row).eq("id",editing):await sb.from("films").insert(row);
+    if(error)throw error;
+    if(rmP.length)sb.storage.from("posters").remove(rmP);
+    if(rmV.length)sb.storage.from("videos").remove(rmV);
+    $("dlg").close();await load();
+  }catch(err){$("ferr").textContent=err.message||String(err)}
+  finally{btn.disabled=false;btn.textContent="Save"}};
+
+$("del").onclick=async()=>{
+  if(!confirm("Delete this entry?"))return;
+  const f=films.find(x=>x.id==editing);
+  const {error}=await sb.from("films").delete().eq("id",editing);
+  if(error){$("ferr").textContent=error.message;return}
+  if(f?.poster)sb.storage.from("posters").remove([f.poster]);
+  if(f?.video)sb.storage.from("videos").remove([f.video]);
+  $("dlg").close();load()};
+
+/* ---------- detail view ---------- */
+$("grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)showFilm(c.dataset.id)});
+$("grid").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest(".card");if(c){e.preventDefault();showFilm(c.dataset.id)}}});
+function showFilm(id){
+  const x=films.find(f=>f.id==id);if(!x)return;
+  const p=x.poster?`<img src="${esc(pub("posters",x.poster))}" alt="Poster for ${esc(x.title)}">`:`<div class="ph2" style="background:${phBg(x.title||"")}"></div>`;
+  const tid=ttId(x.tiktok_url);const tags=(x.film_tag||[]).map(t=>`<button class="tag" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  $("vbody").innerHTML=(tid?`<iframe class="tt" id="ttplayer" allow="autoplay; fullscreen" allowfullscreen src="https://www.tiktok.com/player/v1/${tid}?autoplay=1&music_info=1&description=1"></iframe>`:x.video?`<video class="vid" id="vplayer" controls playsinline preload="none"${x.poster?` poster="${esc(pub("posters",x.poster))}"`:""} src="${esc(pub("videos",x.video))}"></video>`:"")+
+    `<div class="detail">${tid||x.video?"":p}<div style="flex:1"><h2>${esc(x.title)}</h2><div class="meta">${x.year||""}${x.director?" · directed by "+esc(x.director):""}</div>`+
+    `<div class="stars" style="font-size:22px;margin-top:8px">${stars(x.rating)}${x.liked?' <span style="color:#ff5c8a">♥</span>':""}</div>`+
+    `<div class="meta">Watched ${x.watched_date||"on an unknown date"}${x.rewatch?" (rewatch)":""}</div>`+
+    `<div style="margin-top:10px">${tags}</div><div class="review">${esc(x.review)||'<span class="meta">No review.</span>'}</div>`+
+    `<div class="actions" style="justify-content:flex-start">${user?'<button class="btn ghost" id="vedit">Edit</button>':""}<button class="btn ghost" id="vclose">Close</button></div></div></div>`;
+  if($("vedit"))$("vedit").onclick=()=>{$("view").close();openForm(x)};
+  $("vclose").onclick=()=>$("view").close();
+  $("vbody").querySelectorAll(".tag").forEach(b=>b.onclick=()=>{tagFilter=b.dataset.t;$("view").close();render()});
+  $("view").showModal()}
+$("view").addEventListener("close",()=>{const tp=$("ttplayer");if(tp)tp.src="about:blank";const pl=$("vplayer");if(pl){pl.pause();pl.removeAttribute("src");pl.load()}});
+
+/* ---------- start ---------- */
+(async()=>{
+  const {data}=await sb.auth.getSession();user=data.session?.user||null;authUI();
+  sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;authUI()});
+  await load()})();
+</script>
+</body>
+</html>
