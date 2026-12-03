@@ -242,7 +242,7 @@ body.onfriends aside,body.onfriends #ctl{display:none}
 
 <dialog id="login"><form class="pad f" id="lform">
   <div class="tabs"><button type="button" class="tab on" id="tabIn">Sign in</button><button type="button" class="tab" id="tabUp">Create account</button></div>
-  <label for="un">Username</label><input type="text" id="un" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+  <label for="un" id="unl">Username or email</label><input type="text" id="un" required autocomplete="username" autocapitalize="none" spellcheck="false">
   <label for="pw">Password</label><input type="password" id="pw" required autocomplete="current-password" minlength="6">
   <div id="colorRow" hidden><label>Profile color</label><div class="swatches" id="swatches"></div></div>
   <div class="meta" id="lhint" style="margin-top:10px" hidden>Username: 3 to 20 letters, numbers or underscores. There is no password reset, so remember your password.</div>
@@ -299,7 +299,7 @@ let mode="in";
 const mineHash=()=>me&&!me.is_owner?"#/u/"+me.username:"#/";
 $("swatches").innerHTML=Object.entries(COLORS).map(([n,c],i)=>`<label class="sw" title="${n}"><input type="radio" name="pcolor" value="${n}"${i===5?" checked":""}><span style="background:${c}"></span></label>`).join("");
 function setMode(m){mode=m;$("tabIn").classList.toggle("on",m==="in");$("tabUp").classList.toggle("on",m==="up");
-  $("colorRow").hidden=$("lhint").hidden=m!=="up";$("lgo").textContent=m==="in"?"Sign in":"Create account";
+  $("colorRow").hidden=$("lhint").hidden=m!=="up";$("unl").textContent=m==="in"?"Username or email":"Username";$("un").maxLength=m==="up"?20:254;$("lgo").textContent=m==="in"?"Sign in":"Create account";
   $("pw").autocomplete=m==="in"?"current-password":"new-password";$("lerr").textContent=""}
 function authUI(){
   me=user?profiles.find(p=>p.id===user.id)||null:null;
