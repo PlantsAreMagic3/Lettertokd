@@ -155,6 +155,12 @@ body{background:
 .more:hover{filter:brightness(1.2)}
 .more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:760px){.entry{--cw:72px}}
+
+/* wider layout, like the reference; the year now flows right after the title */
+.page{max-width:1030px;grid-template-columns:minmax(0,1fr) 230px;gap:52px}
+.ebody h2{display:block}
+.ey{margin-left:2px}
+@media(max-width:760px){.page{grid-template-columns:1fr;gap:22px}}
 </style>
 </head>
 <body>
@@ -277,7 +283,7 @@ function render(){
   $("grid").innerHTML=list.map(x=>{
     const inner=x.poster?`<img src="${esc(pub("posters",x.poster))}" alt="Poster for ${esc(x.title)}" loading="lazy">`:`<div class="ph" style="background:${phBg(x.title||"")}">${esc(x.title)}</div>`;
     return `<article class="entry"><div class="card" tabindex="0" role="button" aria-label="Open ${esc(x.title)}" data-id="${x.id}"${x.tiktok_url||x.video?` data-v="1"`:""}>${inner}</div>`+
-      `<div class="ebody"><h2><button class="et" data-id="${x.id}">${esc(x.title)}</button>${x.year?`<span class="ey">${x.year}</span>`:""}</h2>`+
+      `<div class="ebody"><h2><button class="et" data-id="${x.id}">${esc(x.title)}${x.year?` <span class="ey">${x.year}</span>`:""}</button></h2>`+
       `<div class="erow"><span class="stars">${stars(x.rating)}</span>${x.watched_date?`<span class="ew">Watched ${fmt(x.watched_date)}</span>`:""}${x.rewatch?`<span class="ew">↺ Rewatch</span>`:""}</div>`+
       (x.review?`<p class="erev">${esc(x.review)}</p>`:"")+
       `<div class="foot"><span class="lk${x.liked?" on":""}">♥ ${x.liked?"Liked":"Not liked"}</span>${x.review?`<button class="more" data-id="${x.id}" hidden>Click to read full review</button>`:""}</div></div></article>`}).join("");
