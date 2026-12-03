@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lettertokd</title>
+<title>LetterTok’d</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{--bg:#14181c;--surface:#1f252c;--line:#2c343d;--text:#e6ebf0;--muted:#8a97a4;--accent:#00e054;--star:#ff8000;--danger:#ff5c5c;
@@ -140,11 +140,26 @@ body{background:
 .card .ttp{position:absolute;border:0;transform-origin:0 0;opacity:0;transition:opacity .2s;pointer-events:none;background:#000}
 .card.play .ttp{opacity:1}
 .tt{display:block;border:0;margin:0 auto 14px;height:min(68vh,640px);aspect-ratio:9/16;max-width:100%;border-radius:4px;background:#000}
+
+/* poster keeps its 2:3 shape; the text column is capped to the poster's height */
+.entry{align-items:flex-start;--cw:88px}
+.entry .card{width:var(--cw)}
+.ebody{height:calc(var(--cw)*1.5);display:flex;flex-direction:column;min-height:0}
+.ebody h2{display:flex;align-items:baseline;gap:8px;flex:none}
+.et{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-width:0}
+.ey{margin-left:0;flex:none}
+.erow{flex:none;margin:5px 0 6px}
+.erev{flex:1 1 0;min-height:0;overflow:hidden;margin:0}
+.foot{display:flex;align-items:center;gap:12px;flex:none;margin-top:5px}
+.more{background:none;border:0;padding:0;color:var(--accent);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.more:hover{filter:brightness(1.2)}
+.more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:760px){.entry{--cw:72px}}
 </style>
 </head>
 <body>
 <header>
-  <h1><span aria-hidden="true"><i style="background:#ff8000"></i><i style="background:#00e054"></i><i style="background:#40bcf4"></i></span>Lettertokd</h1>
+  <h1><span aria-hidden="true"><i style="background:#ff8000"></i><i style="background:#00e054"></i><i style="background:#40bcf4"></i></span>LetterTok’d</h1>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn ghost" id="in">Sign in</button>
     <button class="btn ghost" id="out" hidden>Sign out</button>
@@ -265,9 +280,10 @@ function render(){
       `<div class="ebody"><h2><button class="et" data-id="${x.id}">${esc(x.title)}</button>${x.year?`<span class="ey">${x.year}</span>`:""}</h2>`+
       `<div class="erow"><span class="stars">${stars(x.rating)}</span>${x.watched_date?`<span class="ew">Watched ${fmt(x.watched_date)}</span>`:""}${x.rewatch?`<span class="ew">↺ Rewatch</span>`:""}</div>`+
       (x.review?`<p class="erev">${esc(x.review)}</p>`:"")+
-      `<span class="lk${x.liked?" on":""}">♥ ${x.liked?"Liked":"Not liked"}</span></div></article>`}).join("");
+      `<div class="foot"><span class="lk${x.liked?" on":""}">♥ ${x.liked?"Liked":"Not liked"}</span>${x.review?`<button class="more" data-id="${x.id}" hidden>Click to read full review</button>`:""}</div></div></article>`}).join("");
   $("empty").hidden=list.length>0;
   $("empty").textContent=films.length?"No films match those filters.":(user?"No films yet. Choose “Log a film” to add your first one.":"No films yet.");
+  fitReviews();
   document.querySelectorAll(".card[data-v]").forEach(c=>{
     let v=null,tm=null;const film=films.find(x=>x.id==c.dataset.id),id=ttId(film.tiktok_url);
     const clear=()=>{clearTimeout(tm);c.classList.remove("play");if(v){ttFrames.delete(v);if(v.tagName==="VIDEO"){v.pause();v.removeAttribute("src");v.load()}v.remove();v=null}};
@@ -289,7 +305,18 @@ function render(){
   const yr=String(new Date().getFullYear());
   $("stats").innerHTML=`<div><span>Films</span><b>${films.length}</b></div><div><span>This year</span><b>${films.filter(x=>(x.watched_date||"").startsWith(yr)).length}</b></div><div><span>Average rating</span><b>${avg}</b></div><div><span>Liked</span><b>${films.filter(x=>x.liked).length}</b></div>`}
 $("tags").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;tagFilter=tagFilter===b.dataset.t?"":b.dataset.t;render()});
-$("grid").addEventListener("click",e=>{const t=e.target.closest(".et");if(t)showFilm(t.dataset.id)});
+$("grid").addEventListener("click",e=>{const t=e.target.closest(".et"),m=e.target.closest(".more");if(m)showFilm(m.dataset.id,true);else if(t)showFilm(t.dataset.id)});
+function fitReviews(){
+  document.querySelectorAll(".entry").forEach(en=>{
+    const rev=en.querySelector(".erev"),btn=en.querySelector(".more");if(!rev||!btn)return;
+    rev.style.display="block";rev.style.webkitLineClamp="unset";rev.style.lineClamp="unset";
+    const lh=parseFloat(getComputedStyle(rev).lineHeight)||20,avail=rev.clientHeight,lines=Math.floor(avail/lh),cut=rev.scrollHeight>avail+1;
+    if(cut){
+      if(lines<1)rev.style.display="none";
+      else{rev.style.display="-webkit-box";rev.style.webkitBoxOrient="vertical";rev.style.webkitLineClamp=String(lines);rev.style.lineClamp=String(lines)}}
+    btn.hidden=!cut})}
+let fitTimer;window.addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(fitReviews,120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitReviews);
 ["q","sort","flt","yr"].forEach(i=>$(i).addEventListener("input",render));
 
 /* ---------- rating widget ---------- */
@@ -376,7 +403,7 @@ $("del").onclick=async()=>{
 /* ---------- detail view ---------- */
 $("grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)showFilm(c.dataset.id)});
 $("grid").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest(".card");if(c){e.preventDefault();showFilm(c.dataset.id)}}});
-function showFilm(id){
+function showFilm(id,toReview){
   const x=films.find(f=>f.id==id);if(!x)return;
   const p=x.poster?`<img src="${esc(pub("posters",x.poster))}" alt="Poster for ${esc(x.title)}">`:`<div class="ph2" style="background:${phBg(x.title||"")}"></div>`;
   const tid=ttId(x.tiktok_url);const tags=(x.film_tag||[]).map(t=>`<button class="tag" data-t="${esc(t)}">${esc(t)}</button>`).join("");
@@ -389,7 +416,8 @@ function showFilm(id){
   if($("vedit"))$("vedit").onclick=()=>{$("view").close();openForm(x)};
   $("vclose").onclick=()=>$("view").close();
   $("vbody").querySelectorAll(".tag").forEach(b=>b.onclick=()=>{tagFilter=b.dataset.t;$("view").close();render()});
-  $("view").showModal()}
+  $("view").showModal();
+  if(toReview){const r=$("vbody").querySelector(".review");if(r)r.scrollIntoView({block:"center"})}}
 $("view").addEventListener("close",()=>{const tp=$("ttplayer");if(tp)tp.src="about:blank";const pl=$("vplayer");if(pl){pl.pause();pl.removeAttribute("src");pl.load()}});
 
 /* ---------- start ---------- */
