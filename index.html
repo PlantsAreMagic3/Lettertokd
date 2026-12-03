@@ -161,6 +161,17 @@ body{background:
 .ebody h2{display:block}
 .ey{margin-left:2px}
 @media(max-width:760px){.page{grid-template-columns:1fr;gap:22px}}
+
+/* reference-style review list: fixed-size posters, text grows then is cut with an inline "more" */
+:root{--bar:#2c3440;--revtext:#aebccb}
+@media (prefers-color-scheme:light){:root{--bar:#e1e7ed;--revtext:#3d4852}}
+header{width:min(994px,calc(100% - 36px));margin:16px auto 0;background:var(--bar);border:0;border-radius:6px;padding:10px 16px}
+.ebody{height:auto;display:block}
+.erev{flex:none;display:block;overflow:visible;font-size:15px;line-height:1.55;color:var(--revtext);margin:0 0 12px}
+.more{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--text);cursor:pointer;text-decoration:none}
+.more:hover{color:var(--accent)}
+.foot{margin-top:0}
+@media(max-width:760px){.erev{font-size:14px}}
 </style>
 </head>
 <body>
@@ -285,8 +296,8 @@ function render(){
     return `<article class="entry"><div class="card" tabindex="0" role="button" aria-label="Open ${esc(x.title)}" data-id="${x.id}"${x.tiktok_url||x.video?` data-v="1"`:""}>${inner}</div>`+
       `<div class="ebody"><h2><button class="et" data-id="${x.id}">${esc(x.title)}${x.year?` <span class="ey">${x.year}</span>`:""}</button></h2>`+
       `<div class="erow"><span class="stars">${stars(x.rating)}</span>${x.watched_date?`<span class="ew">Watched ${fmt(x.watched_date)}</span>`:""}${x.rewatch?`<span class="ew">↺ Rewatch</span>`:""}</div>`+
-      (x.review?`<p class="erev">${esc(x.review)}</p>`:"")+
-      `<div class="foot"><span class="lk${x.liked?" on":""}">♥ ${x.liked?"Liked":"Not liked"}</span>${x.review?`<button class="more" data-id="${x.id}" hidden>Click to read full review</button>`:""}</div></div></article>`}).join("");
+      (x.review?`<p class="erev" data-id="${x.id}">${esc(x.review)}</p>`:"")+
+      `<div class="foot"><span class="lk${x.liked?" on":""}">♥ ${x.liked?"Liked":"Not liked"}</span></div></div></article>`}).join("");
   $("empty").hidden=list.length>0;
   $("empty").textContent=films.length?"No films match those filters.":(user?"No films yet. Choose “Log a film” to add your first one.":"No films yet.");
   fitReviews();
@@ -312,15 +323,19 @@ function render(){
   $("stats").innerHTML=`<div><span>Films</span><b>${films.length}</b></div><div><span>This year</span><b>${films.filter(x=>(x.watched_date||"").startsWith(yr)).length}</b></div><div><span>Average rating</span><b>${avg}</b></div><div><span>Liked</span><b>${films.filter(x=>x.liked).length}</b></div>`}
 $("tags").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;tagFilter=tagFilter===b.dataset.t?"":b.dataset.t;render()});
 $("grid").addEventListener("click",e=>{const t=e.target.closest(".et"),m=e.target.closest(".more");if(m)showFilm(m.dataset.id,true);else if(t)showFilm(t.dataset.id)});
+const MAXLINES=8;
 function fitReviews(){
-  document.querySelectorAll(".entry").forEach(en=>{
-    const rev=en.querySelector(".erev"),btn=en.querySelector(".more");if(!rev||!btn)return;
-    rev.style.display="block";rev.style.webkitLineClamp="unset";rev.style.lineClamp="unset";
-    const lh=parseFloat(getComputedStyle(rev).lineHeight)||20,avail=rev.clientHeight,lines=Math.floor(avail/lh),cut=rev.scrollHeight>avail+1;
-    if(cut){
-      if(lines<1)rev.style.display="none";
-      else{rev.style.display="-webkit-box";rev.style.webkitBoxOrient="vertical";rev.style.webkitLineClamp=String(lines);rev.style.lineClamp=String(lines)}}
-    btn.hidden=!cut})}
+  document.querySelectorAll(".erev").forEach(rev=>{
+    const x=films.find(f=>f.id==rev.dataset.id);if(!x||!x.review)return;
+    const full=x.review;rev.textContent=full;
+    const lh=parseFloat(getComputedStyle(rev).lineHeight)||23,maxH=lh*MAXLINES+2;
+    if(rev.offsetHeight<=maxH)return;
+    const build=t=>{rev.textContent=t.replace(/\s+$/,"")+"… ";const b=document.createElement("button");b.className="more";b.dataset.id=x.id;b.textContent="more";rev.appendChild(b)};
+    let lo=0,hi=full.length;
+    while(lo<hi){const mid=Math.ceil((lo+hi)/2);build(full.slice(0,mid));if(rev.offsetHeight<=maxH)lo=mid;else hi=mid-1}
+    let cut=full.slice(0,lo);const sp=cut.search(/\s\S*$/);if(sp>0)cut=cut.slice(0,sp);
+    if(/[\uD800-\uDBFF]$/.test(cut))cut=cut.slice(0,-1);
+    build(cut)})}
 let fitTimer;window.addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(fitReviews,120)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitReviews);
 ["q","sort","flt","yr"].forEach(i=>$(i).addEventListener("input",render));
