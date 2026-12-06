@@ -370,6 +370,7 @@ async function showRoute(){
   view=r.page==="user"?(profiles.find(p=>p.username===r.name)||null):(profiles.find(p=>p.is_owner)||null);
   setTitle();
   if(r.page==="user"&&!view){films=[];render();$("empty").hidden=false;$("empty").textContent="There’s no one with that username.";return}
+  if(r.page==="home"&&!view){films=[];render();$("empty").hidden=false;$("empty").textContent="No owner profile was found, so this page has nothing to show yet. In Supabase, mark your own profile as the owner (step 2 of setup.sql).";return}
   await load()}
 
 let tagFilter="";
