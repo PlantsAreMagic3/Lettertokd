@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#15181c">
 <title>LetterTok’d</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{--bg:#14181c;--surface:#1f252c;--line:#2c343d;--text:#e6ebf0;--muted:#8a97a4;--accent:#00e054;--star:#ff8000;--danger:#ff5c5c;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:light){:root{--bg:#f3f5f7;--surface:#fff;--line:#d9dfe5;--text:#1b2127;--muted:#66727e;--accent:#00a63e;--star:#e06a00;--danger:#d63b3b}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line)}
@@ -63,7 +64,6 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 @media(max-width:480px){.detail{flex-direction:column}.grid{grid-template-columns:repeat(3,1fr);gap:8px}}
 
 :root{--star:#00e054;--line2:#456;--chip:#456;--chipt:#d6e1ec}
-@media (prefers-color-scheme:light){:root{--star:#00a63e;--line2:#aab7c4;--chip:#cfd8e1;--chipt:#34414e}}
 .page{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:56px;align-items:start}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line2);padding-bottom:6px;margin-bottom:20px;color:var(--muted);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
 .ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
@@ -135,7 +135,6 @@ label{font-size:11px;margin:9px 0 3px}
 body{background:
   linear-gradient(#1f252b,#1e2329 25%,#1b1f24 50%,#181c21 75%,#15181c) 0 0/100% 600px no-repeat,
   #15181c}
-@media (prefers-color-scheme:light){body{background:var(--bg)}}
 
 .card .ttp{position:absolute;border:0;transform-origin:0 0;opacity:0;transition:opacity .2s;pointer-events:none;background:#000}
 .card.play .ttp{opacity:1}
@@ -164,7 +163,6 @@ body{background:
 
 /* reference-style review list: fixed-size posters, text grows then is cut with an inline "more" */
 :root{--bar:#2c3440;--revtext:#aebccb}
-@media (prefers-color-scheme:light){:root{--bar:#e1e7ed;--revtext:#3d4852}}
 header{width:min(994px,calc(100% - 36px));margin:16px auto 0;background:var(--bar);border:0;border-radius:6px;padding:10px 16px}
 .ebody{height:auto;display:block}
 .erev{flex:none;display:block;overflow:visible;font-size:15px;line-height:1.55;color:var(--revtext);margin:0 0 12px}
@@ -204,6 +202,13 @@ body.onfriends aside,body.onfriends #ctl{display:none}
 
 /* make the hidden attribute win over display rules (hides the list on the Friends page, the My page button when signed out) */
 [hidden]{display:none!important}
+
+/* always dark, whatever the device theme is */
+:root{color-scheme:dark}
+html{background:#15181c}
+/* pager */
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 30px}
+.pager .btn:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -229,6 +234,7 @@ body.onfriends aside,body.onfriends #ctl{display:none}
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden>No films yet.</div>
     <div id="friendsList" hidden></div>
+    <nav class="pager" id="pager" aria-label="Pages" hidden></nav>
   </section>
   <aside id="aside">
     <div class="shead"><span>Tags</span><span id="tcount"></span></div>
@@ -363,10 +369,10 @@ async function renderFriends(){
   (data||[]).forEach(r=>c[r.user_id]=(c[r.user_id]||0)+1);
   box.querySelectorAll(".fcount").forEach(el=>{const n=c[el.dataset.u]||0;el.textContent=n+(n===1?" film":" films")})}
 async function showRoute(){
-  const r=route();tagFilter="";$("q").value="";$("flt").value="all";$("yr").value="all";
+  const r=route();tagFilter="";pageNo=0;$("q").value="";$("flt").value="all";$("yr").value="all";
   document.body.classList.toggle("onfriends",r.page==="friends");
   $("friendsList").hidden=r.page!=="friends";$("grid").hidden=r.page==="friends";
-  if(r.page==="friends"){view=null;films=[];await renderFriends();return}
+  if(r.page==="friends"){view=null;films=[];$("pager").hidden=true;await renderFriends();return}
   view=r.page==="user"?(profiles.find(p=>p.username===r.name)||null):(profiles.find(p=>p.is_owner)||null);
   setTitle();
   if(r.page==="user"&&!view){films=[];render();$("empty").hidden=false;$("empty").textContent="There’s no one with that username.";return}
@@ -374,6 +380,7 @@ async function showRoute(){
   await load()}
 
 let tagFilter="";
+let pageNo=0;const PAGE_SIZE=15;
 const ttFrames=new Map();
 const ttId=u=>{u=String(u||"");const m=u.match(/\/(?:video|photo)\/(\d+)/)||u.match(/^\s*(\d{8,})\s*$/);return m?m[1]:""};
 window.addEventListener("message",e=>{
@@ -394,7 +401,11 @@ function render(){
     if(tagFilter&&!(x.film_tag||[]).includes(tagFilter))return false;
     return !q||((x.title||"")+" "+(x.director||"")+" "+(x.film_tag||[]).join(" ")).toLowerCase().includes(q)});
   list.sort((a,b)=>s==="rating"?(b.rating||0)-(a.rating||0):s==="title"?(a.title||"").localeCompare(b.title||""):s==="year"?(b.year||0)-(a.year||0):(b.watched_date||"").localeCompare(a.watched_date||""));
-  $("grid").innerHTML=list.map(x=>{
+  const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));if(pageNo>=pages)pageNo=pages-1;
+  const shown=list.slice(pageNo*PAGE_SIZE,(pageNo+1)*PAGE_SIZE);
+  $("pager").hidden=pages<2;
+  $("pager").innerHTML=`<button class="btn ghost" data-pg="-1"${pageNo===0?" disabled":""}>Previous page</button><span class="meta">Page ${pageNo+1} of ${pages}</span><button class="btn ghost" data-pg="1"${pageNo===pages-1?" disabled":""}>Next page</button>`;
+  $("grid").innerHTML=shown.map(x=>{
     const inner=x.poster?`<img src="${esc(pub("posters",x.poster))}" alt="Poster for ${esc(x.title)}" loading="lazy">`:`<div class="ph" style="background:${phBg(x.title||"")}">${esc(x.title)}</div>`;
     return `<article class="entry"><div class="card" tabindex="0" role="button" aria-label="Open ${esc(x.title)}" data-id="${x.id}"${x.tiktok_url||x.video?` data-v="1"`:""}>${inner}</div>`+
       `<div class="ebody"><h2><button class="et" data-id="${x.id}">${esc(x.title)}${x.year?` <span class="ey">${x.year}</span>`:""}</button></h2>`+
@@ -424,7 +435,7 @@ function render(){
   const rated=films.filter(x=>x.rating>0),avg=rated.length?(rated.reduce((a,x)=>a+Number(x.rating),0)/rated.length).toFixed(1):"–";
   const yr=String(new Date().getFullYear());
   $("stats").innerHTML=`<div><span>Films</span><b>${films.length}</b></div><div><span>This year</span><b>${films.filter(x=>(x.watched_date||"").startsWith(yr)).length}</b></div><div><span>Average rating</span><b>${avg}</b></div><div><span>Liked</span><b>${films.filter(x=>x.liked).length}</b></div><a href="#friends"><span>Friends</span><b>${profiles.filter(p=>!p.is_owner).length}</b></a>`}
-$("tags").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;tagFilter=tagFilter===b.dataset.t?"":b.dataset.t;render()});
+$("tags").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;tagFilter=tagFilter===b.dataset.t?"":b.dataset.t;pageNo=0;render()});
 $("grid").addEventListener("click",e=>{const t=e.target.closest(".et"),m=e.target.closest(".more");if(m)showFilm(m.dataset.id,true);else if(t)showFilm(t.dataset.id)});
 const MAXLINES=8;
 function fitReviews(){
@@ -441,7 +452,8 @@ function fitReviews(){
     build(cut)})}
 let fitTimer;window.addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(fitReviews,120)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitReviews);
-["q","sort","flt","yr"].forEach(i=>$(i).addEventListener("input",render));
+["q","sort","flt","yr"].forEach(i=>$(i).addEventListener("input",()=>{pageNo=0;render()}));
+$("pager").addEventListener("click",e=>{const b=e.target.closest("button[data-pg]");if(!b||b.disabled)return;pageNo+=+b.dataset.pg;render();window.scrollTo(0,0)});
 
 /* ---------- rating widget ---------- */
 function drawRate(){
@@ -497,7 +509,8 @@ const upload=async(bucket,file,ext)=>{
 
 async function tiktokThumb(url){
   const {data,error}=await sb.functions.invoke("tiktok-thumb",{body:{url}});
-  if(error||!(data instanceof Blob))throw error||new Error("no image");
+  if(error){let msg=error.message||"request failed";try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(_){}throw new Error(msg)}
+  if(!(data instanceof Blob))throw new Error("unexpected reply from the function");
   const u=URL.createObjectURL(data);
   const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
   URL.revokeObjectURL(u);
@@ -509,7 +522,7 @@ $("form").onsubmit=async e=>{e.preventDefault();
     const tt=$("tt").value.trim();if(tt&&!ttId(tt))throw new Error("Paste the full TikTok link, the one with /video/ and a long number in it. Short vm.tiktok.com links won’t work.");
     let poster=cur.oldPoster,video=cur.oldVideo;const rmP=[],rmV=[];
     let thumbFail=false;
-    if(!cur.posterBlob&&!poster&&tt){try{cur.posterBlob=await tiktokThumb(tt)}catch(_){thumbFail=true}}
+    if(!cur.posterBlob&&!poster&&tt){try{cur.posterBlob=await tiktokThumb(tt)}catch(er){thumbFail=er.message||"unknown error"}}
     if(cur.posterBlob){if(poster)rmP.push(poster);poster=await upload("posters",cur.posterBlob,"jpg")}
     if(cur.video){if(video)rmV.push(video);video=await upload("videos",cur.video,cur.video.type==="video/webm"?"webm":"mp4")}
     else if(cur.dropVideo&&video){rmV.push(video);video=null}
@@ -522,7 +535,7 @@ $("form").onsubmit=async e=>{e.preventDefault();
     if(rmV.length)sb.storage.from("videos").remove(rmV);
     $("dlg").close();
     if(editing)await load();else go(mineHash());
-    if(thumbFail)alert("Saved. I couldn’t fetch a cover image from that TikTok, so edit the film and upload a poster if you want one.");
+    if(thumbFail)alert("Saved. I couldn’t fetch a cover image from that TikTok ("+thumbFail+"), so edit the film and upload a poster if you want one.");
   }catch(err){$("ferr").textContent=err.message||String(err)}
   finally{btn.disabled=false;btn.textContent="Save"}};
 
@@ -550,7 +563,7 @@ function showFilm(id,toReview){
     `<div class="actions" style="justify-content:flex-start">${user&&user.id===x.user_id?'<button class="btn ghost" id="vedit">Edit</button>':""}<button class="btn ghost" id="vclose">Close</button></div></div></div>`;
   if($("vedit"))$("vedit").onclick=()=>{$("view").close();openForm(x)};
   $("vclose").onclick=()=>$("view").close();
-  $("vbody").querySelectorAll(".tag").forEach(b=>b.onclick=()=>{tagFilter=b.dataset.t;$("view").close();render()});
+  $("vbody").querySelectorAll(".tag").forEach(b=>b.onclick=()=>{tagFilter=b.dataset.t;pageNo=0;$("view").close();render()});
   $("view").showModal();
   if(toReview){const r=$("vbody").querySelector(".review");if(r)r.scrollIntoView({block:"center"})}}
 $("view").addEventListener("close",()=>{const tp=$("ttplayer");if(tp)tp.src="about:blank";const pl=$("vplayer");if(pl){pl.pause();pl.removeAttribute("src");pl.load()}});
