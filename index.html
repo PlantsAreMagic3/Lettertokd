@@ -209,11 +209,17 @@ html{background:#15181c}
 /* pager */
 .pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 30px}
 .pager .btn:disabled{opacity:.35;cursor:default}
+
+/* wordmark: heavy grotesque with a white-to-grey gradient, like the reference logo (font subset embedded) */
+@font-face{font-family:"LTWordmark";font-weight:800;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAAUYABAAAAAACZgAAAS+AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbglwcKgZgP1NUQVRaAGwRCAqFHIQcATYCJAMoCxYABCAFhDoHIAwHG+gHKK4GbGMq3EWYMGFRRNbTPuJ3n+ZCPDz/ndW5rypQ9xBZggNrTfYC+JNzZJfz79hbBbq7iN4X9jYQm94lhKpgnf4H+IbtBgdICRZxVCIZDr7NbgkFlFhAbaHFlmBXrRf6PGb8/+N+6iJxN5B8C9pAp5bpWVhFkSTTDWjYFoVfF0mN/6YjGYjNNpsb9HN0EWJmS6yHr/qRAnVAEkJZCFRtqYV4x52LqsBzVD/Rgf84grXgP7mdGsCfGFotIZRc0qQxxAC2w+gazYJc4StQ1IOFcmZiwsaE6npJN2L04UsggRAqEkLGY5Mj5DjJVcpKAAYACEFruHej3Lq0vpQtBzRbKlujVcsDp/MU68yFOoIOgZfpJVuP8ESlwuwV2FqUK4UFIZOUTJmuTzOJSSZXLJi9skBCvW2pZHcVJiEv9MmaJBQ2yF/FRUIgvaojXY5SIUOSH0HAn9j/gOJKOLVn06P0xP9dQPmTdA4C8qGFdzRZC6EsQzcirEk4bTo/IIgD88apqEAgJsxu1wnSCBV14UuAFJuxRQhi46wJZJIU2wEESMTro68vdijQhT2RZE9VMC0jgjY9WmOIdX1D6163udxFzneuc/4FbC5E67WDKugGtOEBog8AOSCEJGSSPIZiuWenVUt53qlTt7xTXlvUkLenRZlTqpfrlSknvTtx5HtbO/mdXq9WaCyoC6p3vI1BJ7+3ceS7Uz3pbTjinT6NefiPkt+hU3Q+0CNbJIeh92rgiE+gHZdZjWuoqnSRTX9DcYj6ckfniPdx+O2RWqWh9gTfs5Kus7rki5JtNqghP+JRYrzHB92+fYjv0qJhNk2zQdIx4q5pCMQr3tX8tvn0XcP3lNoXv3zEvP/HFv+/tHBO/XBSWXOGPGowSDoOvbe+3/71A3GoffuhBdzsoGZuZmheRmZTATMzqIGZE0cGg922/ztJcfctx2V/nOG5l7udccbeHycfev1y86p19g43NiZmZTUnsZPzNw6OIzguiyny6PzceP2+w+ZOe8Ntrnrl+tucferbOliOSDqG7Hofvtr7N3+8+5IF3bb/OUPplltJ0rRVmEy33nJsj1R3GFQcvjikOXxhUGEm0QrDFzSLxtUDP7Tysd5/6sLEJvfsanZuXznaFsfFj8rsgNCvh2b72dmVIV1CL1qny7ayjzX/uwJW3F33X3eF6tH71o7vf3EkEMhtf1qP3/8a1p70Wzkrgy/nHn9Gn/TS/6f/3+x2U/lHZBIIPpGl+2wP9Z+fGkHPamHbyMtnzC5oZBQ8KdrndZ1js/I/u2ZN+MxWt3SdGwSqDidhiYDsTKDhKi7IKziDDmGANUja3AaZDR3W5k4o2NgXp2hArJwQoR47NtiYY+wLm3KPkbAZeSyEbVnHUbe1Hcs4zQ6MTPoRakoqFBKBxYmBVFHBkHwGFEYgZQgjDawThaTrRqkYETwkkApFmfASMBhKap6/W4dwnYz0GARPj8dQZ9QH5SGTrQ9FtMtgpNOlAqbUTacdESUc++J3E1WoVKxSIjULi8HWyPLbqxkZoKF4rTVMzCYaJVYnVkc5wZhaVYXFPOuUMqHUOrXTQSqpDcA4UTY9H5X59BUFfbSdgQj4nw6Q/YVR0eLyUwE=) format("woff2")}
+.brand .wm{display:inline;margin:0;gap:0;font:800 23px/1 "LTWordmark","Inter","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;color:#fff;background:linear-gradient(#fff,#c4ccd4);-webkit-background-clip:text;background-clip:text}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){.brand .wm{color:transparent}}
+.about{margin:0 0 26px;font-size:13px;line-height:1.55;color:var(--revtext)}
 </style>
 </head>
 <body>
 <header>
-  <h1><a class="brand" href="#/"><span aria-hidden="true"><i style="background:#ff8000"></i><i style="background:#00e054"></i><i style="background:#40bcf4"></i></span>LetterTok’d</a></h1>
+  <h1><a class="brand" href="#/"><span aria-hidden="true"><i style="background:#ff8000"></i><i style="background:#00e054"></i><i style="background:#40bcf4"></i></span><span class="wm">LetterTok’d</span></a></h1>
   <div class="me">
     <button class="btn ghost" id="in">Sign in</button>
     <button class="mebtn" id="mypage" hidden></button>
@@ -237,6 +243,7 @@ html{background:#15181c}
     <nav class="pager" id="pager" aria-label="Pages" hidden></nav>
   </section>
   <aside id="aside">
+    <p class="about">Video killed the radio star, and now short form vertical entertainment is doing TikTok dances on both their graves.</p>
     <div class="shead"><span>Tags</span><span id="tcount"></span></div>
     <div id="tags"></div>
     <div class="shead" style="margin-top:28px"><span>Stats</span></div>
